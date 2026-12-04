@@ -137,6 +137,16 @@ const simulations: Simulation[] = [
     accent: '#61d7b5',
   },
   {
+    title: 'Bouncing a Laser off the Moon',
+    slug: 'retroreflector',
+    description:
+      'Fire a laser pulse at a retroreflector left on the Moon by Apollo astronauts, time the echo and work out the distance. Spin a 3D corner cube to see why the light comes straight back.',
+    category: 'Waves',
+    alsoIn: ['Optics'],
+    tags: ['light', 'speed of light', 'time of flight', 'retroreflector'],
+    accent: '#3ccf7d',
+  },
+  {
     title: 'LDRs and Thermistors',
     slug: 'ldr-thermistor',
     description:
