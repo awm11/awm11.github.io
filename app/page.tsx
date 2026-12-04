@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Atom,
   ExternalLink,
@@ -391,6 +391,19 @@ export default function Home() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
 
+  // Nothing is stored, but browsers restore the page from their back/forward cache
+  // (e.g. after pressing Back from a simulation). Start fresh every time it is shown.
+  useEffect(() => {
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setCategory('All');
+        setQuery('');
+      }
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
+
   const visibleSimulations = useMemo(() => {
     const term = normaliseSearchTerm(query);
 
@@ -466,6 +479,7 @@ export default function Home() {
             <span className="sr-only">Search simulations</span>
             <Input
               type="search"
+              autoComplete="off"
               value={query}
               onChange={(event) => {
                 // searching always looks across every topic
