@@ -396,6 +396,7 @@ export default function Home() {
 
     return simulations.filter((simulation) => {
       const matchesCategory =
+          Boolean(term) ||
           category === 'All' ||
           simulation.category === category ||
           simulation.alsoIn?.includes(category);
@@ -466,7 +467,11 @@ export default function Home() {
             <Input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                // searching always looks across every topic
+                setQuery(event.target.value);
+                if (event.target.value.trim()) setCategory('All');
+              }}
               placeholder="Search topics, e.g. waves or resistance"
               aria-label="Search simulations"
             />
@@ -479,7 +484,11 @@ export default function Home() {
                 type="button"
                 variant={category === item ? 'default' : 'outline'}
                 aria-pressed={category === item}
-                onClick={() => setCategory(item)}
+                onClick={() => {
+                  // picking a topic starts a fresh view of that topic
+                  setCategory(item);
+                  setQuery('');
+                }}
                 className="category-button"
               >
                 {item}
