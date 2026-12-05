@@ -1607,12 +1607,10 @@ footer a:hover { color: var(--primary); }
   }
 
   // ---- State and menu ----
+  // Every visit starts on All resources: nothing is remembered between visits.
   const state = { q: '', level: 'All', type: 'All', topic: 'All' };
-  try {
-    const saved = JSON.parse(localStorage.getItem('resources-menu') || 'null');
-    if (saved) Object.assign(state, saved, { q: '' });
-  } catch (e) {}
-  function save() { try { localStorage.setItem('resources-menu', JSON.stringify({ level: state.level, type: state.type, topic: state.topic })); } catch (e) {} }
+  try { localStorage.removeItem('resources-menu'); } catch (e) {} // clear the choice older versions saved
+  function save() {}
 
   const $ = (id) => document.getElementById(id);
   const qEl = $('q');
@@ -1702,6 +1700,7 @@ footer a:hover { color: var(--primary); }
     }
     state.level = b.dataset.level;
     state.topic = b.dataset.topic;
+    if (state.q) { state.q = ''; qEl.value = ''; syncClear(); } // a section shows everything in it
     render();
     if (!desktop.matches) panel.open = false;
     const top = $('content').getBoundingClientRect().top;
@@ -1713,9 +1712,17 @@ footer a:hover { color: var(--primary); }
   });
   const qClear = $('qClear');
   function syncClear() { qClear.hidden = !qEl.value; }
-  qEl.addEventListener('input', () => { state.q = qEl.value; syncClear(); render(); });
+  qEl.addEventListener('input', () => {
+    state.q = qEl.value;
+    if (state.q.trim()) { state.level = 'All'; state.topic = 'All'; } // searching looks across every section
+    syncClear(); render();
+  });
   qClear.addEventListener('click', () => { qEl.value = ''; state.q = ''; syncClear(); render(); qEl.focus(); });
   syncClear();
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return; // restored from the back/forward cache, e.g. after pressing Back
+    Object.assign(state, { q: '', level: 'All', type: 'All', topic: 'All' }); qEl.value = ''; syncClear(); render();
+  });
 
   function render() {
     renderMenu();
